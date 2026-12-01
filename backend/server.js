@@ -18,6 +18,8 @@ const allowedOrigins = [
   'https://bethereweddings.com',
   'https://bethereexperience.com',
   'https://www.bethereexperience.com',
+  'https://bethereexperience.tech',
+  'https://www.bethereexperience.tech',
   process.env.FRONTEND_URL,
 ].filter(Boolean);
 
