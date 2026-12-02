@@ -56,7 +56,6 @@ import { Progress } from '../components/ui/progress';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '../components/ui/tabs';
 import { Toaster } from '../components/ui/toaster';
 import GuidedTour from '../components/ui/guided-tour';
-import ForcedUpgradeGate from '../components/ForcedUpgradeGate';
 import { useGuidedTour } from '../hooks/use-guided-tour';
 
 declare global {
@@ -139,7 +138,6 @@ const Dashboard: React.FC = () => {
   const [contributions, setContributions] = useState<Contribution[]>([]);
   const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
   const [giftsLoaded, setGiftsLoaded] = useState(false);
-  const [forceUpgradeBypass, setForceUpgradeBypass] = useState(false);
   const [isEditModalOpen, setIsEditModalOpen] = useState(false);
   const [editingGift, setEditingGift] = useState<Gift | null>(null);
   const [type, setType] = useState('wedding');
@@ -402,7 +400,6 @@ const Dashboard: React.FC = () => {
   }, {} as Record<number, any[]>);
 
   const hasPremiumEvent = activeSubscriptionEvents.length > 0;
-  const showForcedUpgrade = giftsLoaded && !hasPremiumEvent && !forceUpgradeBypass && activeTab !== 'withdraw';
 
   const sidebarItems = [
     { id: 'todo', label: 'Todo', icon: ListTodo, color: 'text-[#2E235C]', badge: null, action: undefined },
@@ -1717,28 +1714,7 @@ const Dashboard: React.FC = () => {
     }
   };
 
-  // Forced upgrade gate handlers
-  const handleForcedUpgradeCreateEvent = () => {
-    setForceUpgradeBypass(true);
-    setIsCreateModalOpen(true);
-  };
-
-  const handleForcedUpgradeLogout = () => {
-    logout();
-    navigate('/');
-  };
-
-  const handleForcedUpgradeWithdraw = () => {
-    setActiveTab('withdraw');
-  };
-
-  // Gate event creation until the user has upgraded
   const requestCreateEvent = () => {
-    if (!hasPremiumEvent) {
-      // Make sure the upgrade modal is visible (it is hidden on the Withdraw tab)
-      if (activeTab === 'withdraw') setActiveTab('gifts');
-      return;
-    }
     setIsCreateModalOpen(true);
   };
 
@@ -3657,7 +3633,6 @@ const Dashboard: React.FC = () => {
       <Dialog open={isCreateModalOpen} onOpenChange={(open) => {
         setIsCreateModalOpen(open);
         if (!open) {
-           setForceUpgradeBypass(false);
            setType('');
            setTitle('');
            setDate('');
@@ -5105,7 +5080,6 @@ const Dashboard: React.FC = () => {
       {/* Share Link Modal */}
       <Dialog open={isShareLinkModalOpen} onOpenChange={(open) => {
         setIsShareLinkModalOpen(open);
-        if (!open) setForceUpgradeBypass(false);
       }}>
         <DialogContent className="w-[80vw] sm:w-full sm:max-w-lg max-h-[80vh] flex flex-col rounded-2xl border-0 shadow-2xl p-0 overflow-hidden bg-white">
           <div className="bg-gradient-to-r from-[#2E235C]/10 to-[#2E235C]/10 p-6 shrink-0">
@@ -7051,16 +7025,6 @@ const Dashboard: React.FC = () => {
          onSkip={skipTour}
        />
 
-        {showForcedUpgrade && (
-          <ForcedUpgradeGate
-            events={upgradeableEvents.map((g) => ({ id: g.id, title: g.title }))}
-            isProcessingPayment={isProcessingPayment}
-            onUpgrade={handlePictureModalUpgrade}
-            onCreateEvent={handleForcedUpgradeCreateEvent}
-            onWithdraw={handleForcedUpgradeWithdraw}
-            onLogout={handleForcedUpgradeLogout}
-          />
-        )}
      </div>
    );
  };
